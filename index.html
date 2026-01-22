@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>fantasy paradise</title>
+</head>
+<body>
+    <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fantasy Paradise Studio | Publicação de HQs</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #0f0f14;
+      color: #f2f2f2;
+    }
+    header {
+      background: linear-gradient(90deg, #6a00ff, #9d4edd);
+      padding: 20px;
+      text-align: center;
+    }
+    header h1 { font-size: 2.2em; }
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      background: #1a1a26;
+      padding: 10px;
+    }
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    nav a:hover { color: #9d4edd; }
+    main {
+      padding: 20px;
+      max-width: 1200px;
+      margin: auto;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #1e1e2f;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .card:hover { transform: scale(1.05); }
+    .card img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+    }
+    .card h3 { padding: 10px; font-size: 1.1em; }
+
+    .reader {
+      display: none;
+      margin-top: 30px;
+    }
+    .reader img {
+      width: 100%;
+      max-width: 800px;
+      display: block;
+      margin: 10px auto;
+      border-radius: 8px;
+    }
+    .upload {
+      background: #1e1e2f;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 30px;
+    }
+    .upload input, .upload button {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+    }
+    .upload button {
+      background: #9d4edd;
+      color: #fff;
+      font-size: 1em;
+      cursor: pointer;
+    }
+    .upload button:hover { background: #7b2cbf; }
+    footer {
+      background: #1a1a26;
+      text-align: center;
+      padding: 15px;
+      margin-top: 40px;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>HQVerse</h1>
+    <p>Publique, leia e compartilhe suas histórias em quadrinhos</p>
+  </header>
+
+  <nav>
+    <a href="#" onclick="mostrarHome()">Início</a>
+    <a href="#" onclick="mostrarUpload()">Publicar HQ</a>
+  </nav>
+
+  <main>
+    <section class="upload" id="uploadSection" style="display:none;">
+      <h2>Publicar Nova HQ</h2>
+      <input type="text" id="titulo" placeholder="Título da HQ" />
+      <input type="file" id="capa" accept="image/*" />
+      <input type="file" id="paginas" accept="image/*" multiple />
+      <button onclick="publicarHQ()">Publicar</button>
+    </section>
+
+    <section class="grid" id="listaHQs"></section>
+
+    <section class="reader" id="leitorHQ"></section>
+  </main>
+
+  <footer>
+    © 2026 HQVerse | Plataforma independente de HQs
+  </footer>
+
+  <script>
+    let hqs = JSON.parse(localStorage.getItem('hqs')) || [];
+
+    function salvar() {
+      localStorage.setItem('hqs', JSON.stringify(hqs));
+    }
+
+    function mostrarHome() {
+      document.getElementById('uploadSection').style.display = 'none';
+      document.getElementById('leitorHQ').style.display = 'none';
+      document.getElementById('listaHQs').style.display = 'grid';
+    }
+
+    function mostrarUpload() {
+      document.getElementById('uploadSection').style.display = 'block';
+      document.getElementById('leitorHQ').style.display = 'none';
+      document.getElementById('listaHQs').style.display = 'none';
+    }
+
+    function publicarHQ() {
+      const titulo = document.getElementById('titulo').value;
+      const capaFile = document.getElementById('capa').files[0];
+      const paginasFiles = document.getElementById('paginas').files;
+
+      if (!titulo || !capaFile || paginasFiles.length === 0) {
+        alert('Preencha todos os campos');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const capa = reader.result;
+        const paginas = [];
+        let carregadas = 0;
+
+        for (let file of paginasFiles) {
+          const r = new FileReader();
+          r.onload = () => {
+            paginas.push(r.result);
+            carregadas++;
+            if (carregadas === paginasFiles.length) {
+              hqs.push({ titulo, capa, paginas });
+              salvar();
+              listarHQs();
+              mostrarHome();
+            }
+          };
+          r.readAsDataURL(file);
+        }
+      };
+      reader.readAsDataURL(capaFile);
+    }
+
+    function listarHQs() {
+      const lista = document.getElementById('listaHQs');
+      lista.innerHTML = '';
+      hqs.forEach((hq, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `<img src="${hq.capa}"><h3>${hq.titulo}</h3>`;
+        card.onclick = () => lerHQ(index);
+        lista.appendChild(card);
+      });
+    }
+
+    function lerHQ(index) {
+      const leitor = document.getElementById('leitorHQ');
+      leitor.innerHTML = `<h2 style="text-align:center">${hqs[index].titulo}</h2>`;
+      hqs[index].paginas.forEach(p => {
+        const img = document.createElement('img');
+        img.src = p;
+        leitor.appendChild(img);
+      });
+      leitor.style.display = 'block';
+      document.getElementById('listaHQs').style.display = 'none';
+      document.getElementById('uploadSection').style.display = 'none';
+    }
+
+    listarHQs();
+  </script>
+</body>
+</html>
+
+</body>
+</html>
